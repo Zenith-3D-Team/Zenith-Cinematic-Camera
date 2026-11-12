@@ -1,5 +1,15 @@
 # Changes
 
+## 0.3.1
+
+Needs Zenith's add-on API 1.6.
+
+- **Screenshots pause the game** while they are taken (`api.view.screenshot`'s `pause`), and resume
+  it after; a game you had paused stays paused. Only on a server Zenith's menu started (Zenith
+  resumes over RCON); elsewhere the picture is taken with the game running.
+- **The camera button at the top left is gone** (owner's choice). Screenshots are taken with
+  <kbd>F12</kbd> and *Take a screenshot* in the camera window's Shot tab.
+
 ## 0.3.0
 
 Needs Zenith's add-on API 1.6.

@@ -232,7 +232,7 @@ func _shot_tab() -> void:
 	_add(d.api.ui.heading("Screenshots"))
 	_add(_check("Screenshot mode (keep the chunks already loaded)", "screenshot_mode"))
 	_buttons([["Take a screenshot", Callable(d.screenshot, "take")]])
-	_add(d.api.ui.note("%s, or the camera button at the top left while the camera is mine, takes one: the interface hidden, everything at full detail." % d.api.keys.text("screenshot"), 500))
+	_add(d.api.ui.note("%s takes one too: the game paused, the interface hidden, everything at full detail." % d.api.keys.text("screenshot"), 500))
 
 
 ## Options in Zenith's Mods window (outside a game too).

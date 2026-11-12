@@ -37,9 +37,9 @@ Nothing it does changes the game: it only moves Zenith's camera and changes what
   and tilt limits, and letterbox bars for a film look.
 - **Camera mode and the recorder.** A camera circling above you (or another player, or a spot)
   that records video or frames while you play. See below.
-- **Screenshots.** <kbd>F12</kbd>, or the camera button at the top left while the add-on has the
-  camera: the interface and the cursor hidden, everything drawn at full detail, the picture saved
-  as a PNG, the interface back. See below.
+- **Screenshots.** <kbd>F12</kbd>, or *Take a screenshot* in the camera window's Shot tab: the game
+  paused, the interface and the cursor hidden, everything drawn at full detail, the picture saved
+  as a PNG, the interface back and the game running again. See below.
 
 When a shot ends, the camera glides back to your own view.
 
@@ -100,18 +100,23 @@ at full rate with another window in front of it; minimised, it drew almost nothi
 
 ## Screenshots
 
-<kbd>F12</kbd> (rebind it under *Take screenshot*), the camera button at the top left of the screen
-(shown while the add-on has the camera: free camera, a shot, camera mode), or *Take a screenshot* in
-the camera window's Shot tab takes one. Zenith (add-on API 1.6) then:
+<kbd>F12</kbd> (rebind it under *Take screenshot*) or *Take a screenshot* in the camera window's
+Shot tab takes one. Zenith (add-on API 1.6) then:
 
-1. hides the interface: the HUD and its windows, the cursor, the icons over entities, this
-   add-on's windows and its button, letterbox bars;
-2. draws everything at full detail: every model at its full level, far chunks drawn whole, every
+1. pauses the game, so nothing moves on while the picture is taken (a game you paused stays
+   paused). Zenith can resume a paused game only over RCON, so this works on a server Zenith's menu
+   started; in single-player, on a server started elsewhere, or in a multiplayer game where you
+   aren't an admin, the picture is taken with the game running. The game pauses once the wider
+   view's chunks have come (a paused game sends nothing) and resumes as soon as the picture is
+   taken;
+2. hides the interface: the HUD and its windows, the cursor, the icons over entities, this
+   add-on's windows, letterbox bars;
+3. draws everything at full detail: every model at its full level, far chunks drawn whole, every
    draw distance at its top (buildings, moving things, belt items, decoratives and 3D grass,
    shadows), every lit lamp with a light, nothing held back for the game's speed;
-3. waits until all of it is drawn (at most 20 seconds), takes the picture, and puts the interface
+4. waits until all of it is drawn (at most 20 seconds), takes the picture, and puts the interface
    and your own settings back (nothing is saved to your settings);
-4. writes the PNG without holding the game up, and shows *Screenshot saved* with *Open folder*.
+5. writes the PNG without holding the game up, and shows *Screenshot saved* with *Open folder*.
 
 The pictures go to Zenith's `screenshots` folder (`%APPDATA%\Godot\app_userdata\Zenith\screenshots\`
 on Windows), named `zenith-1.png`, `zenith-2.png`..., or to the *Screenshots folder* set on the

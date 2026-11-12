@@ -9,7 +9,7 @@ extends Node
 ## of view, depth of field, letterbox), and glides back to the player's own view at the end. The
 ## modes are in scripts/: free_camera, timelapse, tracking, moves, camera_path, idle, and the camera
 ## mode (camera_mode.gd's panel, rec_shot.gd's shot, rec_view.gd showing it, recorder.gd filming it),
-## and screenshots (screenshot.gd: a key, a button while the add-on has the camera, Screenshot mode).
+## and screenshots (screenshot.gd: a key and the Shot tab's button, Screenshot mode).
 ## On Zenith's add-on API 1.1 the options are Zenith settings too (settings_table.gd), on the add-on's
 ## page of Zenith's Add-ons menu.
 
