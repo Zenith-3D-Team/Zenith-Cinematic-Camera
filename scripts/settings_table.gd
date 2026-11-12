@@ -28,7 +28,8 @@ static func entries() -> Array:
 	return [
 		["screenshot_mode", "bool", "Screenshot mode", {"section": sh,
 			"note": "While on, chunks the camera leaves stay loaded, so a screenshot after a long flight shows everything flown over (Zenith caps it by memory)"}],
-		["screenshot_scale", "choice", "Screenshot size", {"section": sh, "choices": Screenshot.SCALES}],
+		["screenshot_resolution", "choice", "Screenshot resolution", {"section": sh, "choices": Screenshot.RESOLUTIONS,
+			"note": "Drawn again off screen at that size with the window's look, the window's height framed"}],
 		["screenshot_folder", "text", "Screenshots folder", {"section": sh, "placeholder": "Zenith's screenshots folder"}],
 		["rec_follow", "choice", "Follow", {"section": cm, "choices": [["A player", "player"], ["Stay on a spot", "spot"]]}],
 		["rec_player", "text", "Player to follow (empty: you)", {"section": cm, "placeholder": "you"}],

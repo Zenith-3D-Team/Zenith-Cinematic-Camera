@@ -4,6 +4,7 @@ extends RefCounted
 
 const FreeCamera := preload("free_camera.gd")
 const Moves := preload("moves.gd")
+const Screenshot := preload("screenshot.gd")
 
 const TABS := ["Camera", "Timelapse", "Follow", "Moves", "Path", "Idle", "Shot"]
 const DAYTIMES := [["Let it run", "run"], ["Hold at noon", "0.0"], ["Hold at evening", "0.2"],
@@ -231,8 +232,9 @@ func _shot_tab() -> void:
 	_buttons([["Hide the interface", Callable(d, "toggle_interface")]])
 	_add(d.api.ui.heading("Screenshots"))
 	_add(_check("Screenshot mode (keep the chunks already loaded)", "screenshot_mode"))
+	_add(ui.row("Resolution", ui.dropdown(Screenshot.RESOLUTIONS, d.options["screenshot_resolution"], _setter("screenshot_resolution"))))
 	_buttons([["Take a screenshot", Callable(d.screenshot, "take")]])
-	_add(d.api.ui.note("%s takes one too: the game paused, the interface hidden, everything at full detail." % d.api.keys.text("screenshot"), 500))
+	_add(d.api.ui.note("%s takes one too, and again cancels it (as Esc does): the game held, the interface hidden, everything at full detail." % d.api.keys.text("screenshot"), 500))
 
 
 ## Options in Zenith's Mods window (outside a game too).

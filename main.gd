@@ -84,7 +84,7 @@ const DEFAULTS := {
 	"rec_folder": "",
 	# Screenshots (screenshot.gd).
 	"screenshot_mode": false,  # hold the chunks already loaded (api.world.hold_chunks)
-	"screenshot_scale": 1,  # Screenshot.SCALES
+	"screenshot_resolution": 0,  # Screenshot.RESOLUTIONS: pixels high (16:9), 0 the window's size
 	"screenshot_folder": "",  # "": Zenith's user://screenshots/
 }
 
@@ -446,6 +446,8 @@ func _process(delta: float) -> void:
 	screenshot.tick()
 	if not api.in_game():
 		return
+	if screenshot.busy():
+		return  # the framing holds while a screenshot is taken: no shot, move or path goes on
 	panel.tick(delta)
 	camera_mode.tick(delta)
 	if mode == rec_view and not camera_mode.is_open():
@@ -504,6 +506,10 @@ func _count_idle(delta: float) -> void:
 ## Before Zenith's UI: mouse look while the mouse is captured, and any input ends an idle mode that
 ## started by itself.
 func _input(event: InputEvent) -> void:
+	if screenshot.busy():
+		if event is InputEventMouse:
+			get_viewport().set_input_as_handled()  # the mouse turns nothing while it is taken
+		return
 	var touched := event is InputEventKey or event is InputEventMouseButton \
 		or (event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 3.0)
 	if touched:
@@ -521,6 +527,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		return
 	var keys = api.keys
+	if screenshot.busy():
+		# Only the screenshot key, which cancels it: no other key moves the camera meanwhile.
+		if keys.pressed(event, "screenshot") and event.is_action_pressed(keys.action_of("screenshot"), false, true):
+			screenshot.take()
+			get_viewport().set_input_as_handled()
+		return
 	if keys.pressed(event, "free_camera"):
 		if filming():
 			stop()

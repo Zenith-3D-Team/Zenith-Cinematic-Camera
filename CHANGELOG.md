@@ -1,5 +1,23 @@
 # Changes
 
+## 0.3.2
+
+Needs Zenith's add-on API 1.6 (a Zenith with `api.view.screenshot`'s `size` option; an older 1.6
+build takes every screenshot at the window's size).
+
+- **Screenshot resolution** replaces *Screenshot size*: the window's size, 1080p (1920 × 1080),
+  1440p (2560 × 1440), 4K (3840 × 2160), 5K (5120 × 2880) or 8K (7680 × 4320). Zenith draws the
+  picture again off screen at that size with the window's look (anti-aliasing, TAA, shadows, levels
+  of detail, the Cinematic shaders' passes), framing the window's height, so a window that isn't
+  16:9 shows more or less at the sides. On the add-on's page and in the camera window's Shot tab.
+- **F12 again cancels** a screenshot being taken (so does Esc): the game let go, everything back,
+  nothing saved.
+- **The camera holds still while a screenshot is taken**: shots, moves, paths and the free camera
+  wait, and the mouse turns nothing, so the picture is framed exactly as it was when you pressed F12.
+- Zenith shows the screenshot's progress meanwhile (never in the picture), holds the game in
+  single-player too, waits only for what the camera sees (it used to time out after 20 s on the
+  whole 41 x 41 chunks), and keeps Screenshot mode's held chunks within their cap.
+
 ## 0.3.1
 
 Needs Zenith's add-on API 1.6.
