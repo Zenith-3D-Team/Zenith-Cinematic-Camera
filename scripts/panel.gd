@@ -229,6 +229,10 @@ func _shot_tab() -> void:
 	_add(ui.row("Tilt down at most", _slider("max_tilt_down", 10.0, 89.0, 1.0, "%s°")))
 	_add(ui.row("Tilt up at most", _slider("max_tilt_up", 0.0, 89.0, 1.0, "%s°")))
 	_buttons([["Hide the interface", Callable(d, "toggle_interface")]])
+	_add(d.api.ui.heading("Screenshots"))
+	_add(_check("Screenshot mode (keep the chunks already loaded)", "screenshot_mode"))
+	_buttons([["Take a screenshot", Callable(d.screenshot, "take")]])
+	_add(d.api.ui.note("%s, or the camera button at the top left while the camera is mine, takes one: the interface hidden, everything at full detail." % d.api.keys.text("screenshot"), 500))
 
 
 ## Options in Zenith's Mods window (outside a game too).

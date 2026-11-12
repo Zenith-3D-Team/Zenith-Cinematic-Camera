@@ -37,6 +37,9 @@ Nothing it does changes the game: it only moves Zenith's camera and changes what
   and tilt limits, and letterbox bars for a film look.
 - **Camera mode and the recorder.** A camera circling above you (or another player, or a spot)
   that records video or frames while you play. See below.
+- **Screenshots.** <kbd>F12</kbd>, or the camera button at the top left while the add-on has the
+  camera: the interface and the cursor hidden, everything drawn at full detail, the picture saved
+  as a PNG, the interface back. See below.
 
 When a shot ends, the camera glides back to your own view.
 
@@ -95,6 +98,32 @@ skipped): use the video, JPEG, 720p or a lower rate, or PNG for timelapses. Zeni
 at full rate with another window in front of it; minimised, it drew almost nothing (14 frames in
 3 seconds instead of 90).
 
+## Screenshots
+
+<kbd>F12</kbd> (rebind it under *Take screenshot*), the camera button at the top left of the screen
+(shown while the add-on has the camera: free camera, a shot, camera mode), or *Take a screenshot* in
+the camera window's Shot tab takes one. Zenith (add-on API 1.6) then:
+
+1. hides the interface: the HUD and its windows, the cursor, the icons over entities, this
+   add-on's windows and its button, letterbox bars;
+2. draws everything at full detail: every model at its full level, far chunks drawn whole, every
+   draw distance at its top (buildings, moving things, belt items, decoratives and 3D grass,
+   shadows), every lit lamp with a light, nothing held back for the game's speed;
+3. waits until all of it is drawn (at most 20 seconds), takes the picture, and puts the interface
+   and your own settings back (nothing is saved to your settings);
+4. writes the PNG without holding the game up, and shows *Screenshot saved* with *Open folder*.
+
+The pictures go to Zenith's `screenshots` folder (`%APPDATA%\Godot\app_userdata\Zenith\screenshots\`
+on Windows), named `zenith-1.png`, `zenith-2.png`..., or to the *Screenshots folder* set on the
+add-on's page. *Screenshot size* takes them at twice or four times the window's size (drawn again
+off screen from the same camera).
+
+**Screenshot mode** (the add-on's page, or the camera window's Shot tab): while it is on, the chunks
+the camera leaves stay loaded, so after flying across the base a wide shot still shows everything
+flown over. Chunks out of the view are kept as they were last seen (they don't update while held).
+Zenith caps it by memory: at most 1,600 chunks past the view, and fewer once the computer has under
+1 GB free; past that the farthest go first.
+
 ## Making the zip
 
 `python make_zip.py` writes `dist/cinematic-camera_<version>.zip` (the version from `addon.json`),
@@ -103,10 +132,10 @@ unpacking.
 
 ## Installing
 
-You need Zenith with add-on support (add-on API 1, which this add-on asks for in its
-`addon.json`; a Zenith without it says the add-on needs a newer Zenith). With API 1.1 its
-settings are on its page of Zenith's **Add-ons** menu, with its keys, and recording keeps Zenith
-drawing while its window is behind Factorio's.
+You need Zenith with add-on API 1.6 (this version asks for it in its `addon.json`, for its
+screenshots; a Zenith with an older API says the add-on needs a newer Zenith, and version 0.2.0 of
+the add-on still works there). Its settings are on its page of Zenith's **Add-ons** menu, with its
+keys, and recording keeps Zenith drawing while its window is behind Factorio's.
 
 1. Put `cinematic-camera_<version>.zip` (or this folder, the one with `addon.json` in it) in
    Zenith's add-ons folder:
@@ -132,6 +161,7 @@ Controls** under *Cinematic camera*.
 | <kbd>Ctrl</kbd>+<kbd>F8</kbd> | Idle mode on and off |
 | <kbd>Alt</kbd>+<kbd>F8</kbd> | Camera mode (the recorder's view and its panel) on and off |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F8</kbd> | Start and stop recording |
+| <kbd>F12</kbd> | Take a screenshot (exactly F12: <kbd>Ctrl</kbd>+<kbd>F12</kbd> stays Zenith's debug menu) |
 
 While the add-on has the camera (your own character stands still meanwhile):
 
@@ -160,6 +190,7 @@ Esc opens Zenith's menu as usual (and closes the camera window first).
   folder set on the add-on's page (*Recordings folder*). The panel's *Open the recordings folder*
   opens it. Turn a video into a small MP4 with
   `ffmpeg -i recording.avi -c:v libx264 -pix_fmt yuv420p recording.mp4`.
+- Screenshots: Zenith's `user://screenshots/`, or the *Screenshots folder* set on the add-on's page.
 - Paths, with each save: `user://addons-data/cinematic-camera/saves/<save>/paths.json`.
 - Timelapse frames: `user://addons-data/cinematic-camera/frames/<save>/<date and time>/`, or a
   folder set in the Mods window's Options. The camera window's *Open the frames folder* opens it.
@@ -167,6 +198,10 @@ Esc opens Zenith's menu as usual (and closes the camera window first).
   `ffmpeg -framerate 30 -i frame_%05d.png -pix_fmt yuv420p timelapse.mp4`.
 
 Sound isn't recorded (the add-on films the world only): add it with OBS or in an editor.
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

@@ -8,7 +8,8 @@ extends Node
 ## to the next, puts each frame's pose on the camera through shot.gd (height and tilt limits, field
 ## of view, depth of field, letterbox), and glides back to the player's own view at the end. The
 ## modes are in scripts/: free_camera, timelapse, tracking, moves, camera_path, idle, and the camera
-## mode (camera_mode.gd's panel, rec_shot.gd's shot, rec_view.gd showing it, recorder.gd filming it).
+## mode (camera_mode.gd's panel, rec_shot.gd's shot, rec_view.gd showing it, recorder.gd filming it),
+## and screenshots (screenshot.gd: a key, a button while the add-on has the camera, Screenshot mode).
 ## On Zenith's add-on API 1.1 the options are Zenith settings too (settings_table.gd), on the add-on's
 ## page of Zenith's Add-ons menu.
 
@@ -26,6 +27,7 @@ const RecView := preload("scripts/rec_view.gd")
 const Recorder := preload("scripts/recorder.gd")
 const CameraMode := preload("scripts/camera_mode.gd")
 const SettingsTable := preload("scripts/settings_table.gd")
+const Screenshot := preload("scripts/screenshot.gd")
 
 ## Seconds the camera takes to glide back to the player's view.
 const RETURN_TIME := 1.4
@@ -80,6 +82,10 @@ const DEFAULTS := {
 	"rec_height": 1080,
 	"rec_rate": 30,
 	"rec_folder": "",
+	# Screenshots (screenshot.gd).
+	"screenshot_mode": false,  # hold the chunks already loaded (api.world.hold_chunks)
+	"screenshot_scale": 1,  # Screenshot.SCALES
+	"screenshot_folder": "",  # "": Zenith's user://screenshots/
 }
 
 var api
@@ -97,6 +103,7 @@ var rec_shot: RecShot
 var rec_view: RecView
 var recorder: Recorder
 var camera_mode: CameraMode
+var screenshot: Screenshot
 ## The timelapse hid the interface for its frames (and shows it again when it ends).
 var hid_for_frames := false
 ## Saved paths of this save: name -> CameraPath.to_data().
@@ -135,6 +142,7 @@ func addon_start(a) -> void:
 	api.keys.add("idle", "Idle mode on/off", [KEY_F8 | KEY_MASK_CTRL])
 	api.keys.add("camera_mode", "Camera mode (the recorder's view and its panel) on/off", [KEY_F8 | KEY_MASK_ALT])
 	api.keys.add("record", "Start / stop recording", [KEY_F8 | KEY_MASK_CTRL | KEY_MASK_SHIFT])
+	api.keys.add("screenshot", "Take a screenshot (the interface hidden, everything at full detail)", [KEY_F12])
 	for k in [["forward", "Fly forward", [KEY_W, KEY_UP]], ["back", "Fly back", [KEY_S, KEY_DOWN]],
 			["left", "Fly left", [KEY_A, KEY_LEFT]], ["right", "Fly right", [KEY_D, KEY_RIGHT]],
 			["up", "Fly up", [KEY_E, KEY_SPACE]], ["down", "Fly down", [KEY_Q, KEY_CTRL]],
@@ -161,6 +169,7 @@ func addon_start(a) -> void:
 	rec_view = RecView.new(self)
 	recorder = Recorder.new(self)
 	camera_mode = CameraMode.new(self)
+	screenshot = Screenshot.new(self)
 	_declare_settings()
 	api.camera.lost.connect(_on_lost)
 	api.game_started.connect(_on_game_started)
@@ -434,6 +443,7 @@ func _process(delta: float) -> void:
 		_save_in -= delta
 		if _save_in < 0.0:
 			_save_options()
+	screenshot.tick()
 	if not api.in_game():
 		return
 	panel.tick(delta)
@@ -527,6 +537,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_camera_mode()
 	elif keys.pressed(event, "record"):
 		toggle_recording()
+	elif keys.pressed(event, "screenshot") and event.is_action_pressed(keys.action_of("screenshot"), false, true):
+		# Exactly its keys: Ctrl+F12 is Zenith's debug menu, not F12 with Ctrl held.
+		screenshot.take()
 	elif keys.pressed(event, "idle"):
 		if mode == idle:
 			stop()
@@ -605,6 +618,7 @@ func _show_recorder_on_screen(on: bool) -> void:
 
 
 func _end_everything() -> void:
+	screenshot.stop()
 	_show_recorder_on_screen(false)
 	if recorder.recording:
 		recorder.stop()

@@ -7,6 +7,7 @@ extends RefCounted
 const FreeCamera := preload("free_camera.gd")
 const Moves := preload("moves.gd")
 const Recorder := preload("recorder.gd")
+const Screenshot := preload("screenshot.gd")
 
 const DAYTIMES := [["Let it run", "run"], ["Hold at noon", "0.0"], ["Hold at evening", "0.2"],
 	["Hold at night", "0.5"], ["Hold at morning", "0.8"]]
@@ -23,7 +24,12 @@ static func entries() -> Array:
 		orbits.append(["%s°/s" % _num(FreeCamera.ORBIT_SPEEDS[i]), i])
 	var kinds: Array = Moves.KINDS.map(func(k: String) -> Array: return [Moves.NAMES[k], k])
 	var cm := "Camera mode and recording"
+	var sh := "Screenshots"
 	return [
+		["screenshot_mode", "bool", "Screenshot mode", {"section": sh,
+			"note": "While on, chunks the camera leaves stay loaded, so a screenshot after a long flight shows everything flown over (Zenith caps it by memory)"}],
+		["screenshot_scale", "choice", "Screenshot size", {"section": sh, "choices": Screenshot.SCALES}],
+		["screenshot_folder", "text", "Screenshots folder", {"section": sh, "placeholder": "Zenith's screenshots folder"}],
 		["rec_follow", "choice", "Follow", {"section": cm, "choices": [["A player", "player"], ["Stay on a spot", "spot"]]}],
 		["rec_player", "text", "Player to follow (empty: you)", {"section": cm, "placeholder": "you"}],
 		["rec_distance", "number", "Distance", {"section": cm, "min": 10.0, "max": 300.0, "step": 1.0, "unit": "tiles"}],
