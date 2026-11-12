@@ -113,14 +113,15 @@ Shot tab takes one. Zenith (add-on API 1.6) then:
 3. draws everything at full detail: every model at its full level, far chunks drawn whole, every
    draw distance at its top (buildings, moving things, belt items, decoratives and 3D grass,
    shadows), every lit lamp with a light, nothing held back for the game's speed;
-4. waits until everything the camera sees is drawn (at most 20 seconds), showing its progress at
+4. waits until everything the camera sees is drawn (while it still comes: zoomed far out, the
+   chunks out to the horizon can take a minute), showing its progress at
    the bottom of the screen (never in the picture), takes the picture, and puts the interface and
    your own settings back (nothing is saved to your settings). The camera holds still meanwhile, and
    F12 again (or Esc) cancels the screenshot;
 5. writes the PNG without holding the game up, and shows *Screenshot saved* with *Open folder*.
 
-The pictures go to Zenith's `screenshots` folder (`%APPDATA%\Godot\app_userdata\Zenith\screenshots\`
-on Windows), named `zenith-1.png`, `zenith-2.png`..., or to the *Screenshots folder* set on the
+The pictures go to your Pictures folder, in `Zenith` (`%USERPROFILE%\Pictures\Zenith\` on Windows),
+named `zenith-1.png`, `zenith-2.png`..., or to the *Screenshots folder* set on the
 add-on's page. *Screenshot resolution* (the add-on's page, or the Shot tab) takes them at the
 window's size or at 1080p, 1440p, 4K, 5K or 8K: drawn again off screen at that size with the
 window's look, framing the window's height (a window that isn't 16:9 shows more or less at the
@@ -198,7 +199,8 @@ Esc opens Zenith's menu as usual (and closes the camera window first).
   folder set on the add-on's page (*Recordings folder*). The panel's *Open the recordings folder*
   opens it. Turn a video into a small MP4 with
   `ffmpeg -i recording.avi -c:v libx264 -pix_fmt yuv420p recording.mp4`.
-- Screenshots: Zenith's `user://screenshots/`, or the *Screenshots folder* set on the add-on's page.
+- Screenshots: your Pictures folder's `Zenith` folder (older Zenith builds: `user://screenshots/`),
+  or the *Screenshots folder* set on the add-on's page.
 - Paths, with each save: `user://addons-data/cinematic-camera/saves/<save>/paths.json`.
 - Timelapse frames: `user://addons-data/cinematic-camera/frames/<save>/<date and time>/`, or a
   folder set in the Mods window's Options. The camera window's *Open the frames folder* opens it.

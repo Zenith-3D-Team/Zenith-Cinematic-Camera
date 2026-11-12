@@ -85,7 +85,7 @@ const DEFAULTS := {
 	# Screenshots (screenshot.gd).
 	"screenshot_mode": false,  # hold the chunks already loaded (api.world.hold_chunks)
 	"screenshot_resolution": 0,  # Screenshot.RESOLUTIONS: pixels high (16:9), 0 the window's size
-	"screenshot_folder": "",  # "": Zenith's user://screenshots/
+	"screenshot_folder": "",  # "": Zenith's, the Pictures folder's Zenith
 }
 
 var api

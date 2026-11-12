@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.3
+
+- Screenshots go to your Pictures folder, in `Zenith`, by default (Zenith's choice, from the Zenith
+  that makes it: the old `user://screenshots/` was a hidden folder, and inside a packaged app *Open
+  folder* couldn't open it). The *Screenshots folder* setting still takes them anywhere else.
+- Zoomed far out, a screenshot waits for every chunk the camera sees, out to the horizon, while they
+  still come (it used to be cut at the view distance and taken after 20 s whatever was missing).
+
 ## 0.3.2
 
 Needs Zenith's add-on API 1.6 (a Zenith with `api.view.screenshot`'s `size` option; an older 1.6
