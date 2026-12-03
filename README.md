@@ -215,7 +215,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
-MIT ([LICENSE](LICENSE)).
+GPL-3.0, as Zenith ([LICENSE](LICENSE)). Releases up to 0.3.3 were published under MIT.
 
 This is an unofficial fan project. "Factorio" is a trademark of Wube Software; this project is
 not made, endorsed or supported by Wube.
