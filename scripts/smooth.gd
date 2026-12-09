@@ -7,6 +7,13 @@ extends RefCounted
 ## turns left, towards west), pitch tilts (negative looks down), both in radians; fov in degrees
 ## (0: the add-on's setting); ortho > 0 is an orthographic camera that many tiles high.
 class Pose:
+	static var _nat_inst: Object = null
+
+	static func _native() -> Object:
+		if _nat_inst == null and ClassDB.class_exists(&"CinematicCameraNative"):
+			_nat_inst = ClassDB.instantiate(&"CinematicCameraNative")
+		return _nat_inst
+
 	var pos := Vector3.ZERO
 	var yaw := 0.0
 	var pitch := 0.0
@@ -123,6 +130,13 @@ static func ramped_move(t: float, length: float, speed: float, ramp: float) -> A
 
 ## A critically damped spring: follows a moving goal smoothly, never overshooting.
 class Spring:
+	static var _nat_inst: Object = null
+
+	static func _native() -> Object:
+		if _nat_inst == null and ClassDB.class_exists(&"CinematicCameraNative"):
+			_nat_inst = ClassDB.instantiate(&"CinematicCameraNative")
+		return _nat_inst
+
 	var value := Vector3.ZERO
 	var velocity := Vector3.ZERO
 	var started := false

@@ -48,6 +48,7 @@ func open(file_path: String, w: int, h: int, rate: int) -> bool:
 func _start(file_path: String) -> bool:
 	var nat: Object = _native()
 	if nat == null:
+		push_error("Cinematic camera: CinematicCameraNative is missing (needs Zenith 0.3.3 or newer); AVI recording is off.")
 		return false
 	path = file_path
 	DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())

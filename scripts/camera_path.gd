@@ -21,6 +21,7 @@ var _total := 0.0
 var _pose := Smooth.Pose.new()
 var _loop := false
 var _nat: Object = null
+var _warned := false
 
 
 func _native() -> Object:
@@ -106,7 +107,12 @@ func from_data(data: Dictionary) -> void:
 func _build() -> void:
 	_total = 0.0
 	var nat: Object = _native()
-	if nat == null or points.size() < 2:
+	if nat == null:
+		if not _warned:
+			_warned = true
+			push_error("Cinematic camera: CinematicCameraNative is missing (needs Zenith 0.3.3 or newer); camera paths are off.")
+		return
+	if points.size() < 2:
 		return
 	var pos_arr := PackedVector3Array()
 	var yaw_arr := PackedFloat32Array()
