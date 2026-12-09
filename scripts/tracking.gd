@@ -178,41 +178,20 @@ func update(delta: float) -> Smooth.Pose:
 		return _pose
 	_lost_for = 0.0
 	var pos: Vector3 = state["pos"]
-	if delta > 0.0:
-		_target_vel = _target_vel.lerp((pos - _target) / delta, Smooth.blend(3.0, delta))
-	_target = pos
 	_length = float(state.get("length", _length))
-	var flat_speed := Vector2(_target_vel.x, _target_vel.z).length()
 	var fwd: Vector3 = state["forward"]
-	if flat_speed > 0.6:
-		fwd = Vector3(_target_vel.x, 0.0, _target_vel.z).normalized()
-	_heading = lerp_angle(_heading, _yaw_of(fwd), Smooth.blend(2.0 if placement != "ride" else 5.0, delta))
-	var f := Basis(Vector3.UP, _heading) * Vector3.FORWARD
-	var right := Basis(Vector3.UP, _heading) * Vector3.RIGHT
-	var goal := pos
-	var look := pos + Vector3.UP
-	var stiffness := 2.6
-	match placement:
-		"behind":
-			goal = pos - f * (12.0 + _length) + Vector3.UP * (6.0 + _length * 0.15)
-			look = pos + f * 6.0 + Vector3.UP
-		"beside":
-			goal = pos + right * (14.0 + _length * 0.4) + Vector3.UP * 4.0 - f * _length * 0.3
-			look = pos - f * _length * 0.3 + Vector3.UP
-		"above":
-			goal = pos + Vector3.UP * (36.0 + _length) - f * 8.0
-			look = pos + f * 4.0
-		"fixed":
-			goal = fixed_spot
-			look = pos + Vector3.UP
-			stiffness = 1.5
-		"ride":
-			var nose: Vector3 = state.get("nose", pos)
-			goal = nose + f * 0.8 + Vector3.UP * 2.6
-			look = goal + f * 30.0 - Vector3.UP * 3.0
-			stiffness = 14.0
-	if kind == "rocket":
-		look = pos
+	var nose: Vector3 = state.get("nose", pos)
+	var nat: Object = Smooth.native()
+	var res: Dictionary = {}
+	if nat != null:
+		res = nat.call(&"track_solve_goal", pos, fwd, nose, _length, placement, fixed_spot,
+			kind, _target, _target_vel, _heading, delta)
+	_target = res["target"] as Vector3
+	_target_vel = res["target_vel"] as Vector3
+	_heading = float(res["heading"])
+	var goal: Vector3 = res["goal"] as Vector3
+	var look: Vector3 = res["look"] as Vector3
+	var stiffness: float = float(res["stiffness"])
 	var cam := _cam.update(goal, stiffness, delta)
 	var aim := _look.update(look, 6.0 if placement != "ride" else 16.0, delta)
 	_pose.pos = cam
@@ -309,19 +288,14 @@ func _train_state() -> Dictionary:
 
 ## A group of biters: the middle of those near where the group was.
 func _group_state() -> Dictionary:
-	var sum := Vector3.ZERO
-	var n := 0
-	for m: Dictionary in d.api.world.movers(KINDS["biters"]):
-		var p: Vector3 = m["position"]
-		if Vector2(p.x - _target.x, p.z - _target.z).length() <= GROUP_REACH:
-			sum += p
-			n += 1
-	if n == 0:
+	var nat: Object = Smooth.native()
+	if nat == null:
 		return {}
-	var mid := sum / n
-	var f := _target_vel if _target_vel.length() > 0.3 else Basis(Vector3.UP, _heading) * Vector3.FORWARD
-	f.y = 0.0
-	return {"pos": mid + Vector3.UP * 0.8, "forward": f.normalized(), "length": minf(12.0, 2.0 + n * 0.3)}
+	var movers: Array = d.api.world.movers(KINDS["biters"])
+	var pts := PackedVector3Array()
+	for m: Dictionary in movers:
+		pts.append(m["position"] as Vector3)
+	return nat.call(&"track_group_center", pts, _target, GROUP_REACH, _target_vel, _heading)
 
 
 ## [{key (unit, or train id), unit, train, pos}] of a kind near the focus.
@@ -338,16 +312,14 @@ func _candidates(what: String) -> Array:
 				out.append({"key": int(t["id"]), "unit": int(cars[0]), "train": int(t["id"]), "pos": m["position"]})
 		return out
 	if what == "biters":
-		# One candidate per group: biters within GROUP_REACH of one already counted join it.
-		for m: Dictionary in world.movers(KINDS["biters"]):
-			var p: Vector3 = m["position"]
-			var joined := false
-			for c: Dictionary in out:
-				if (c["pos"] as Vector3).distance_to(p) <= GROUP_REACH:
-					joined = true
-					break
-			if not joined:
-				out.append({"key": int(m["unit"]), "unit": int(m["unit"]), "train": 0, "pos": p})
+		var nat: Object = Smooth.native()
+		if nat != null:
+			var units := PackedInt64Array()
+			var positions := PackedVector3Array()
+			for m: Dictionary in world.movers(KINDS["biters"]):
+				units.append(int(m["unit"]))
+				positions.append(m["position"] as Vector3)
+			return nat.call(&"track_candidates_biters", units, positions, GROUP_REACH)
 		return out
 	if what == "player":
 		var me: Dictionary = world.character()

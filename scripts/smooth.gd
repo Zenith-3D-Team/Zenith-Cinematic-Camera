@@ -34,12 +34,32 @@ class Pose:
 
 	## Turns it to look at a point.
 	func look_at_point(at: Vector3) -> void:
+		var nat: Object = _native()
+		if nat != null:
+			var res: Array = nat.call(&"pose_look_at", pos, at)
+			if res.size() >= 2:
+				yaw = float(res[0])
+				pitch = float(res[1])
+			return
 		var d := at - pos
 		if d.length() < 0.001:
 			return
 		d = d.normalized()
 		yaw = atan2(-d.x, -d.z)
 		pitch = asin(clampf(d.y, -1.0, 1.0))
+
+
+static var _nat_inst: Object = null
+
+
+static func _native() -> Object:
+	if _nat_inst == null and ClassDB.class_exists(&"CinematicCameraNative"):
+		_nat_inst = ClassDB.instantiate(&"CinematicCameraNative")
+	return _nat_inst
+
+
+static func native() -> Object:
+	return _native()
 
 
 static func pose_from(t: Transform3D, fov := 0.0) -> Pose:
@@ -67,11 +87,17 @@ static func mix(a: Pose, b: Pose, t: float) -> Pose:
 
 ## Exponential approach: the share of the way to go covered this frame, frame-rate independent.
 static func blend(rate: float, delta: float) -> float:
+	var nat: Object = _native()
+	if nat != null:
+		return float(nat.call(&"smooth_blend", rate, delta))
 	return 1.0 - exp(-rate * delta)
 
 
 ## Slow at both ends, 0 -> 0, 1 -> 1 (smootherstep: no jolt at either end).
 static func ease_in_out(t: float) -> float:
+	var nat: Object = _native()
+	if nat != null:
+		return float(nat.call(&"smooth_ease_in_out", t))
 	t = clampf(t, 0.0, 1.0)
 	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
 
@@ -79,27 +105,20 @@ static func ease_in_out(t: float) -> float:
 ## Distance covered after `t` seconds by something that speeds up smoothly from rest to `speed`
 ## over `ramp` seconds and then keeps going.
 static func ramp_distance(t: float, speed: float, ramp: float) -> float:
-	if t <= 0.0:
-		return 0.0
-	if ramp <= 0.0:
-		return speed * t
-	if t < ramp:
-		var x := t / ramp
-		return speed * ramp * (x * x * x - x * x * x * x * 0.5)
-	return speed * (ramp * 0.5 + (t - ramp))
+	var nat: Object = _native()
+	if nat != null:
+		return float(nat.call(&"smooth_ramp_distance", t, speed, ramp))
+	return 0.0
 
 
 ## A move of `length` at `speed` that starts and stops smoothly: [distance at time t, its whole
 ## duration]. Short moves ramp over less time.
 static func ramped_move(t: float, length: float, speed: float, ramp: float) -> Array:
-	speed = maxf(speed, 0.001)
-	ramp = minf(ramp, length / speed)
-	var total := length / speed + ramp
-	if t >= total:
-		return [length, total]
-	if t <= total * 0.5:
-		return [ramp_distance(t, speed, ramp), total]
-	return [length - ramp_distance(total - t, speed, ramp), total]
+	var nat: Object = _native()
+	if nat != null:
+		var v: Vector2 = nat.call(&"smooth_ramped_move", t, length, speed, ramp)
+		return [v.x, v.y]
+	return [0.0, 0.0]
 
 
 ## A critically damped spring: follows a moving goal smoothly, never overshooting.
@@ -115,16 +134,15 @@ class Spring:
 
 	## `omega` is its stiffness (about 4 / the seconds it takes to catch up).
 	func update(goal: Vector3, omega: float, delta: float) -> Vector3:
+		var nat: Object = _native()
+		if nat != null:
+			var r: Array = nat.call(&"spring_step", value, velocity, started, goal, omega, delta)
+			if r.size() >= 3:
+				value = r[0] as Vector3
+				velocity = r[1] as Vector3
+				started = bool(r[2])
+			return value
 		if not started:
 			reset(goal)
 			return value
-		var f := 1.0 + 2.0 * delta * omega
-		var oo := omega * omega
-		var hoo := delta * oo
-		var hhoo := delta * hoo
-		var det := 1.0 / (f + hhoo)
-		var x := (value * f + velocity * delta + goal * hhoo) * det
-		var v := (velocity + (goal - value) * hoo) * det
-		value = x
-		velocity = v
 		return value
