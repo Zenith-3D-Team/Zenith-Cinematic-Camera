@@ -141,8 +141,8 @@ unpacking.
 
 ## Installing
 
-You need Zenith with add-on API 1.6 (this version asks for it in its `addon.json`, for its
-screenshots; a Zenith with an older API says the add-on needs a newer Zenith, and version 0.2.0 of
+You need Zenith with add-on API 1.98 (Zenith 0.3.3; this version asks for it in its `addon.json`, for its
+C++ maths; a Zenith with an older API says the add-on needs a newer Zenith, and version 0.3.3 of
 the add-on still works there). Its settings are on its page of Zenith's **Add-ons** menu, with its
 keys, and recording keeps Zenith drawing while its window is behind Factorio's.
 

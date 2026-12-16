@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.4
+
+Needs Zenith's add-on API 1.98 (Zenith 0.3.3): an older Zenith says so and leaves the add-on off.
+
+- Camera paths, easing, tracking shots and the AVI writer's headers are worked out in Zenith's C++ library
+  (`CinematicCameraNative`); the script copies are gone.
+- Licence: GPL-3.0, as Zenith and its other add-ons.
+
 ## 0.3.3
 
 - Screenshots go to your Pictures folder, in `Zenith`, by default (Zenith's choice, from the Zenith
